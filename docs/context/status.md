@@ -19,7 +19,7 @@ extraction (general stylometric + prophetic-specific, plus Guiraud's R) is run o
 the classifier has been evaluated across four feature sets (full 129-column, narrow
 24-column, nostruct 18-column, normttr = nostruct with length-normalized Guiraud's R
 replacing raw ttr), each under both mechanical chunking and hand-picked transfer pericopes.
-Current headline results (510-row models): seed-set CV is macro-F1 0.53-0.62 under
+One-page v1 answer: `docs/results-v1.md`. Current headline results (510-row models): seed-set CV is macro-F1 0.53-0.62 under
 passage-grouped folds (2026-12-03; the earlier 0.62-0.69 came from verse-level folds that
 leaked neighbouring verses across the split, and normttr is now best outright); the fw_her/fw_she artifact is gone from the full model's top coefficients;
 1 Enoch's opening theophany pericope (ch. 1 vv. 1-8) scores 70-90% prophetic across all
@@ -50,11 +50,19 @@ sections for the full current numbers.
 
 ## Done
 
+- Fixed learner + v1 summary (2026-12-03): every feature set now saves logistic
+  regression (`--learner`, default LR). narrow, normttr, struct and structonly were
+  already LR and are unchanged. nostruct (was SVM) has floor 0.301, and ch1_theophany is 10/10.
+  full (was SVM) under LR calls 57% of uniform word salad prophetic (floor 0.567), so it's
+  retired for transfer claims. Net result is the same as before: ch1_theophany survives
+  Bonferroni under narrow/nostruct/normttr, including without the Micah/Nahum parallels.
+  Sibylline Oracles is above the floor under nostruct and normttr. Bahman Yasht doesn't
+  transfer. Wrote `docs/results-v1.md`, the one-page v1 answer.
 - Passage-grouped CV + Enoch-parallel check (2026-12-03): `src/train_classifier.py` now
   uses `StratifiedGroupKFold` grouped by book + chapter (68 passages); `--cv verse`
   reproduces the old numbers exactly. Macro-F1 under grouped CV: full 0.556 (was 0.692),
   narrow 0.614 (0.676), nostruct 0.578 (0.621), normttr 0.619 (0.663), struct 0.605
-  (0.666), structonly 0.527 (0.565). The full model was partly memorising passages.
+  (0.666), structonly 0.527 (0.565). (Best-learner scores; see the entry above for LR.) The full model was partly memorising passages.
   LR vs. SVM is a noise-level pick, so narrow (LR→SVM) and nostruct (SVM→LR) changed
   learner. Their pericope and null-control numbers moved for that reason; the other
   four models are unchanged. Re-ran `eval_pericopes.py` and `null_control.py --rescore`
@@ -283,11 +291,6 @@ sections for the full current numbers.
 
 ## Next up
 
-- Fix the learner per feature set (e.g. LR everywhere) instead of picking LR vs. SVM by
-  CV. The pick is within fold noise and flipped for two sets when the split changed, so
-  saved models and floors churn for no real reason.
-- Wrap up v1: one results summary that reads every transfer number against its floor
-  under passage-grouped CV, citing the theophany result with and without the Micah/Nahum
-  parallels.
-- Then the candidates under "In progress": more hand-picked pericopes, and a parser that
-  handles Early Modern English (or MACULA Hebrew features) for the structural set.
+- v1 is written up in `docs/results-v1.md`. Next work is v2: more hand-picked pericopes
+  (especially prose-translated comparison material), Hebrew-side features (MACULA) or an
+  Early-Modern-English-aware parser for the structural set, and book-level held-out CV.

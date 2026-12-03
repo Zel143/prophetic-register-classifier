@@ -1,6 +1,6 @@
 Feature set: normttr (20 columns)
 CV: passage-level StratifiedGroupKFold(5) grouped by book+chapter
-Model: logistic_regression
+Model: logistic_regression (best by CV: logistic_regression; --learner logistic_regression)
 
 logistic_regression: macro-F1 0.619 (+/- 0.051)
 linear_svm: macro-F1 0.603 (+/- 0.033)

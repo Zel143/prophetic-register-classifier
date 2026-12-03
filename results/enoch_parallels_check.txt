@@ -5,8 +5,8 @@ Floor = max prophetic share over noise conditions; ** = p < 0.0042 (Bonferroni o
 
 ch1_theophany (1 Enoch 1:1-8):
   model       learner              with parallels             without parallels         
-  full        LinearSVC            7/10 p=0.0240 (fl 0.345)   5/10 p=0.2376 (fl 0.345)  
-  narrow      LinearSVC            9/10 p=0.0000 ** (fl 0.237) 9/10 p=0.0000 ** (fl 0.227)
+  full        LogisticRegression   5/10 p=0.7734 (fl 0.567)   5/10 p=0.3795 (fl 0.405)  
+  narrow      LogisticRegression   9/10 p=0.0009 ** (fl 0.373) 9/10 p=0.0002 ** (fl 0.314)
   nostruct    LogisticRegression   10/10 p=0.0000 ** (fl 0.301) 8/10 p=0.0010 ** (fl 0.282)
   normttr     LogisticRegression   9/10 p=0.0002 ** (fl 0.302) 8/10 p=0.0011 ** (fl 0.284)
   struct      LogisticRegression   8/10 p=0.0533 (fl 0.498)   9/10 p=0.0093 (fl 0.491)  

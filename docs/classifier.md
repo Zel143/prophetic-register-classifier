@@ -51,44 +51,47 @@ model could score well on a test verse partly by recognising its passage. CV now
 `StratifiedGroupKFold` with book + chapter as the group (68 passages), so a passage is
 never on both sides. `--cv verse` reproduces the old numbers exactly.
 
-| feature set | verse-level CV (old) | passage-grouped CV (new) | learner picked (old → new) |
-|---|---|---|---|
-| full | 0.692 (LR 0.687) | **0.556** (LR 0.552) | SVM → SVM |
-| narrow | 0.676 | **0.614** | LR → SVM |
-| nostruct | 0.621 | **0.578** | SVM → LR |
-| normttr | 0.663 | **0.619** | LR → LR |
-| struct | 0.666 | **0.605** | LR → LR |
-| structonly | 0.565 | **0.527** | LR → LR |
+| feature set | verse-level CV (old, best learner) | passage-grouped CV, LR (saved) | passage-grouped CV, SVM | saved learner (old → now) |
+|---|---|---|---|---|
+| full | 0.692 | **0.552** | 0.556 | SVM → LR |
+| narrow | 0.676 | **0.596** | 0.614 | LR → LR |
+| nostruct | 0.621 | **0.578** | 0.570 | SVM → LR |
+| normttr | 0.663 | **0.619** | 0.603 | LR → LR |
+| struct | 0.666 | **0.605** | 0.600 | LR → LR |
+| structonly | 0.565 | **0.527** | 0.516 | LR → LR |
 
 **The full model lost the most (−0.14).** Its 92 function-word columns were partly
-memorising passages, which fits the `fw_her`/`fw_she` finding further down. **normttr lost
-the least among the reduced sets and is now the best model on CV outright**, which backs
-recommending it. structonly is still far above chance (≈0.33), so the structural signal
-is real, just smaller than reported.
+memorising passages, which fits the `fw_her`/`fw_she` finding further down. **normttr
+(−0.044) and nostruct (−0.043) lost the least, and normttr is now the best saved model on
+CV**, which backs recommending it (narrow's SVM is close at 0.614, within noise).
+structonly is still far above chance (≈0.33), so the structural signal is real, just
+smaller than reported.
 
-**Learner choice is noise.** LR and SVM are within one fold-standard-deviation of each
-other in every set, so the pick flips when the split changes: narrow went LR → SVM and
-nostruct SVM → LR. Their saved models, transfer predictions and noise floors changed for
-that reason, not because of leakage. normttr, struct and structonly kept their learner;
-their saved models are the same fit as before and their transfer predictions are
-label-for-label identical. A fixed learner per feature set would stop this churn and is
-worth doing before v1.
+**Learner choice was noise, so it's now fixed to logistic regression.** LR and SVM are
+within one fold-standard-deviation of each other in every set. Picking by CV made the
+saved model flip whenever the split changed: with passage folds, narrow went LR → SVM and
+nostruct SVM → LR, and their floors and pericope numbers moved for that reason alone.
+`train_classifier.py` now still cross-validates and reports both, but saves logistic
+regression for every set (`--learner best` restores the old behaviour). LR also gives
+class probabilities and readable coefficients.
 
-**What moved downstream** (re-run with `eval_pericopes.py` and `null_control.py
---rescore`, which rescores the same 5000 null chunks):
+**What that changed, compared with the 2026-11-23 results:**
 
-- ch1_theophany still survives Bonferroni under narrow (9/10), nostruct (now 10/10) and
-  normttr (9/10). Full stays at 7/10, nominal only.
-- Under narrow, the Sibylline "Prophecy of Christ" pericope now also survives Bonferroni
-  (10/17 against a 0.237 floor). Under nostruct it still does (11/17).
-- Mechanical chunking: narrow's floor fell from 0.373 to 0.237, and Sibylline Oracles now
-  clears it (0.288, +0.051). nostruct's floor rose from 0.226 to 0.301, and Sibylline Oracles still
-  clears it (+0.037). 1 Enoch and Bahman Yasht stay at or below the floor everywhere.
+- narrow, normttr, struct and structonly: the same fit as before (they were already LR).
+  Their predictions and floors are unchanged.
+- nostruct: SVM → LR. Its floor rose from 0.226 to 0.301. ch1_theophany went from 8/10 to
+  10/10 (still survives Bonferroni), and Sibylline Oracles stays above the floor (+0.037).
+- full: SVM → LR, and **the LR fit of the full 129-column model is unusable against
+  noise.** It calls 57% of uniform KJV word salad prophetic (the SVM called 7%), so its
+  floor is 0.567 and nothing clears it, ch1_theophany included (5/10). Together with
+  its CV drop to 0.55, the `fw_her`/`fw_she` history, and its reliance on the Micah/Nahum
+  parallels (next section), the full model is now history only. Don't cite it for transfer.
 
-The qualitative picture is unchanged: the 1 Enoch theophany is the robust result,
-Sibylline Oracles is marginally above the floor under the reduced sets, and Bahman Yasht
-doesn't transfer. Every CV number in the sections below this one is from verse-level
-splits and overstates accuracy by about 0.04-0.14.
+**Net picture after both changes:** the 1 Enoch theophany survives Bonferroni under
+narrow (9/10), nostruct (10/10) and normttr (9/10), the same three models as before.
+Sibylline Oracles is above the floor under nostruct and normttr only, as before. Bahman
+Yasht doesn't transfer. Every CV number in the sections below this one is from
+verse-level splits and overstates accuracy by about 0.04-0.14.
 
 ## 1 Enoch 1:3-6 parallels in the seed set (2026-12-03)
 
@@ -103,8 +106,8 @@ noise floor (`results/enoch_parallels_check.txt`):
 
 | model | with parallels | without parallels |
 |---|---|---|
-| full | 7/10, p=0.024 | **5/10, p=0.24** |
-| narrow | 9/10, p<0.0001 ** | 9/10, p<0.0001 ** |
+| full | 5/10, p=0.77 | 5/10, p=0.38 |
+| narrow | 9/10, p=0.0009 ** | 9/10, p=0.0002 ** |
 | nostruct | 10/10, p<0.0001 ** | 8/10, p=0.0010 ** |
 | normttr | 9/10, p=0.0002 ** | **8/10, p=0.0011 \*\*** |
 | struct | 8/10, p=0.053 | 9/10, p=0.009 |
@@ -115,9 +118,10 @@ noise floor (`results/enoch_parallels_check.txt`):
 **The headline result survives.** Under the recommended normttr set the theophany drops
 one chunk (9/10 → 8/10) and still clears the floor with Bonferroni correction. narrow and
 nostruct also hold. No pericope changes Bonferroni status under any model.
-**The full model is the exception:** it falls from 7/10 to 5/10, which is no longer even
-nominally above its floor. Its function-word profile was leaning on the Micah/Nahum
-parallels, which is one more reason not to cite it. The parallels stay in the seed set:
+**The full model is the exception.** With the SVM learner it was using before the fix,
+the theophany fell from 7/10 (p=0.024) to 5/10 (p=0.24) without the parallels, so its
+function-word profile was leaning on them. The LR full model shown above doesn't clear
+its own (very high) floor either way. The parallels stay in the seed set:
 they're canonical prophetic text, labelled on their own merits. Any claim about the
 theophany result should cite the without-parallels numbers alongside the main ones.
 

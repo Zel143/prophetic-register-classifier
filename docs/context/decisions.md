@@ -5,6 +5,28 @@ alternatives were considered. Newest entries at the top.
 
 ---
 
+## 2026-12-03 — Logistic regression for every feature set; full model retired for transfer claims; v1 results summary
+
+**Decision:** `src/train_classifier.py` saves logistic regression for every feature set
+(`--learner`, default `logistic_regression`; `best` restores pick-by-CV). Both learners
+are still cross-validated and reported. The full 129-column model is retired for
+transfer claims. Added `docs/results-v1.md` as the single current-results page.
+
+**Why:** LR and SVM are within one fold-SD of each other in every set, so picking by CV
+made saved models, floors and pericope numbers change whenever the data or split did.
+LR gives class probabilities and readable coefficients. Under LR the full model calls 57%
+of uniform word salad prophetic (floor 0.567). Add its passage memorisation (largest CV
+drop), the `fw_her`/`fw_she` artifact and its reliance on the Micah/Nahum parallels, and
+nothing it says about transfer is trustworthy.
+
+**Alternatives considered:** LinearSVC everywhere (rejected: no probabilities, and it's
+not better on grouped CV for the recommended set). Keeping the full model on SVM because
+its floor was lower (rejected: choosing a learner per model by how well it handles noise
+is the same selection problem in a new form). Deleting the full model (rejected: it's
+cheap to keep and documents the history).
+
+---
+
 ## 2026-12-03 — Cross-validation grouped by passage; Micah/Nahum parallel check added
 
 **Decision:** `src/train_classifier.py` now cross-validates with `StratifiedGroupKFold`,

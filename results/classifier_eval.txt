@@ -1,6 +1,6 @@
 Feature set: all (130 columns)
 CV: passage-level StratifiedGroupKFold(5) grouped by book+chapter
-Model: linear_svm
+Model: logistic_regression (best by CV: linear_svm; --learner logistic_regression)
 
 logistic_regression: macro-F1 0.552 (+/- 0.073)
 linear_svm: macro-F1 0.556 (+/- 0.050)
@@ -8,9 +8,9 @@ linear_svm: macro-F1 0.556 (+/- 0.050)
 Cross-validated classification report:
               precision    recall  f1-score   support
 
-   prophetic       0.50      0.46      0.48       184
-   narrative       0.60      0.69      0.64       180
-  law-wisdom       0.59      0.53      0.56       146
+   prophetic       0.50      0.51      0.50       184
+   narrative       0.60      0.67      0.63       180
+  law-wisdom       0.60      0.49      0.54       146
 
     accuracy                           0.56       510
    macro avg       0.56      0.56      0.56       510
@@ -18,45 +18,45 @@ weighted avg       0.56      0.56      0.56       510
 
 Confusion matrix:
                  pred_prophetic  pred_narrative  pred_law-wisdom
-true_prophetic               84              56               44
-true_narrative               44             125               11
-true_law-wisdom              39              29               78
+true_prophetic               93              52               39
+true_narrative               49             121               10
+true_law-wisdom              44              30               72
 
 Feature importance (final model, fit on all seed data):
 
 Top features for 'law-wisdom':
-  second_person_density          +2.283
-  fw_i                           -1.584
-  fw_hath                        -1.291
-  ttr_guiraud                    -1.285
-  ttr                            +1.260
-  pos_aux                        -1.069
-  pos_pron                       +0.948
-  fw_a                           +0.941
+  fw_hath                        -1.381
+  second_person_density          +1.289
+  ttr_guiraud                    -1.272
+  fw_i                           -1.158
+  fw_shall                       +1.069
+  fw_what                        -0.997
+  fw_do                          +0.940
+  imperative_density             +0.870
 
 Top features for 'narrative':
-  ttr_guiraud                    +1.750
-  pos_aux                        +1.407
-  fw_not                         -1.382
-  fw_shall                       -1.300
-  fw_had                         +1.228
-  fw_as                          -1.159
-  future_modal_density           -1.030
-  imperative_density             -0.974
+  fw_shall                       -1.428
+  ttr_guiraud                    +1.349
+  fw_not                         -1.164
+  avg_word_len                   -1.106
+  future_modal_density           -1.083
+  imperative_density             -1.062
+  fw_had                         +1.039
+  pos_aux                        +0.982
 
 Top features for 'prophetic':
-  second_person_density          -1.425
-  pos_det                        +0.689
-  divine_speech_formula          +0.685
-  pos_noun                       +0.506
-  fw_ye                          +0.500
-  fw_thou                        +0.485
-  fw_thy                         +0.475
-  ttr                            -0.468
+  second_person_density          -1.136
+  divine_speech_formula          +1.050
+  fw_hath                        +1.013
+  fw_i                           +0.947
+  fw_she                         -0.775
+  fw_the                         -0.721
+  fw_so                          -0.696
+  fw_as                          +0.578
 
 Transfer-corpus predicted-label proportions:
 predicted_label    law-wisdom  narrative  prophetic
 corpus                                             
-1_enoch                 0.235      0.406      0.359
-bahman_yasht            0.330      0.446      0.224
-sibylline_oracles       0.447      0.241      0.312
+1_enoch                 0.190      0.370      0.440
+bahman_yasht            0.279      0.425      0.296
+sibylline_oracles       0.351      0.196      0.453

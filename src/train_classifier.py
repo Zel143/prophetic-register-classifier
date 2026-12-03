@@ -37,6 +37,13 @@ fixable by normalization, rather than a deeper genre-form difference.
 Usage:
     python src/train_classifier.py [--features all|narrow|nostruct|normttr|struct|structonly]
                                    [--cv passage|verse]
+                                   [--learner logistic_regression|linear_svm|best]
+
+Both learners are still cross-validated and reported, but the saved model
+is logistic regression for every feature set by default. The two score
+within fold noise of each other, so choosing by CV made the saved model
+flip with any change to the data or split. LR also gives class
+probabilities and readable coefficients.
 
 Cross-validation is grouped by passage (book + chapter) via
 StratifiedGroupKFold. The seed set is contiguous verse ranges, and the
@@ -244,6 +251,14 @@ def main():
              "neighbouring verses never straddle a fold. verse: the original "
              "verse-level StratifiedKFold, kept only to reproduce the pre-2026-12 numbers.",
     )
+    parser.add_argument(
+        "--learner", choices=["logistic_regression", "linear_svm", "best"],
+        default="logistic_regression",
+        help="Model to save. Default logistic_regression for every feature set: "
+             "LR and SVM score within fold noise of each other, so picking by CV "
+             "made the saved model flip whenever the data or split changed. "
+             "'best' restores the old pick-by-CV behaviour.",
+    )
     args = parser.parse_args()
     suffix = "" if args.features == "all" else f"_{args.features}"
     if args.cv == "verse":
@@ -259,8 +274,9 @@ def main():
     print(f"CV: {args.cv}-level 5-fold ({len(set(groups))} passages)")
 
     cv_results = evaluate_models(X, y, groups, args.cv)
-    best_name = max(cv_results, key=lambda k: cv_results[k].mean())
-    print(f"\nbest model by macro-F1: {best_name}")
+    cv_best = max(cv_results, key=lambda k: cv_results[k].mean())
+    best_name = cv_best if args.learner == "best" else args.learner
+    print(f"\nbest by CV macro-F1: {cv_best}; saving: {best_name}")
 
     report, cm_df = cv_confusion_report(X, y, best_name, groups, args.cv)
     print("\nCross-validated classification report:")
@@ -277,7 +293,7 @@ def main():
         f.write(f"Feature set: {args.features} ({len(feature_cols)} columns)\n")
         f.write(f"CV: {args.cv}-level StratifiedGroupKFold(5) grouped by book+chapter\n"
                 if args.cv == "passage" else "CV: verse-level StratifiedKFold(5)\n")
-        f.write(f"Model: {best_name}\n\n")
+        f.write(f"Model: {best_name} (best by CV: {cv_best}; --learner {args.learner})\n\n")
         for name, scores in cv_results.items():
             f.write(f"{name}: macro-F1 {scores.mean():.3f} (+/- {scores.std():.3f})\n")
         f.write("\nCross-validated classification report:\n")

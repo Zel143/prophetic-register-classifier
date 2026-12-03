@@ -1,6 +1,6 @@
 Feature set: structonly (27 columns)
 CV: passage-level StratifiedGroupKFold(5) grouped by book+chapter
-Model: logistic_regression
+Model: logistic_regression (best by CV: logistic_regression; --learner logistic_regression)
 
 logistic_regression: macro-F1 0.527 (+/- 0.043)
 linear_svm: macro-F1 0.516 (+/- 0.015)

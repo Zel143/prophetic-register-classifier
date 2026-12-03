@@ -31,6 +31,12 @@ canonize 1 Enoch.)
 
 ## Status
 
+**v1 results: [docs/results-v1.md](docs/results-v1.md)**, a one-page answer with every
+number read against the noise floor. In short: prophetic register is detectable inside
+the canon (macro-F1 0.62, passage-held-out), 1 Enoch's opening theophany reads as
+prophetic far above noise under every recommended model, Sibylline Oracles is marginally
+above noise, and Bahman Yasht doesn't transfer. The rest of this section is the history.
+
 Data, seed set (510 hand-labeled verses), feature extraction, and a
 classifier evaluated across four feature sets and two sampling methods
 (mechanical chunking and hand-picked pericopes) are all in place — see
@@ -47,8 +53,9 @@ the full accounting.
 
 **Passage-grouped CV (2026-12-03):** cross-validation now holds out whole passages
 (book + chapter) instead of single verses, because neighbouring verses leaked across
-folds. CV scores fell to 0.53-0.62 macro-F1 (full model 0.69 → 0.56; normttr, the
-recommended set, 0.66 → 0.62 and now best outright). The 1 Enoch theophany result still
+folds. CV scores fell to 0.53-0.62 macro-F1 (full model 0.69 → 0.55; normttr, the
+recommended set, 0.66 → 0.62 and now the best saved model). Every feature set now saves
+logistic regression rather than picking LR vs. SVM by a noise-level CV margin. The 1 Enoch theophany result still
 holds, including after retraining without the Micah 1:3-4 / Nahum 1:2-8 verses that echo
 it (normttr 8/10, survives Bonferroni). See [docs/classifier.md](docs/classifier.md).
 

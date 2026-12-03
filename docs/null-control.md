@@ -37,6 +37,15 @@ The **noise floor** is the highest prophetic share among the three noise conditi
 
 ## Results (prophetic share)
 
+> **2026-12-03:** every model now saves logistic regression (see "Passage-grouped
+> cross-validation" in [classifier.md](classifier.md)). narrow and normttr are unchanged.
+> nostruct (was SVM) now has a floor of **0.301**. full (was SVM) now has a floor of
+> **0.567**, because the LR fit of the 129-column model calls 57% of uniform word salad
+> prophetic, so it's retired for transfer claims. Current numbers are in
+> `results/null_control_summary.txt`. The findings below still hold for narrow, nostruct
+> and normttr: ch1_theophany survives Bonferroni under all three, and Sibylline Oracles is
+> above the floor under nostruct and normttr.
+
 | Model | uniform salad | freq salad | shuffle | random verse | **floor** |
 |---|---|---|---|---|---|
 | full | 0.067 | 0.319 | 0.345 | 0.395 | **0.345** |
@@ -106,6 +115,9 @@ result holds up against a real null. That result already excludes 1 Enoch 1:9 (s
   *max* across the noise conditions, which makes it the conservative choice.
 
 ## Reproduce
+
+After retraining, `python src/null_control.py --rescore` rescores the saved null chunks
+with the current models instead of rebuilding them (no KJV clone or spaCy model needed).
 
 ```
 python src/setup_data.py --kjv-only   # if data/Bible-kjv/ is missing

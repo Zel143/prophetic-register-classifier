@@ -3,7 +3,7 @@
 Snapshot of where the project stands. Update this as work progresses — it should always
 reflect the current state, not a history (see `decisions.md` for the log of past decisions).
 
-_Last updated: 2026-11-23_
+_Last updated: 2026-12-03_
 
 ## Summary
 
@@ -19,17 +19,20 @@ extraction (general stylometric + prophetic-specific, plus Guiraud's R) is run o
 the classifier has been evaluated across four feature sets (full 129-column, narrow
 24-column, nostruct 18-column, normttr = nostruct with length-normalized Guiraud's R
 replacing raw ttr), each under both mechanical chunking and hand-picked transfer pericopes.
-Current headline results (510-row models): seed-set CV held steady with 48% more data
-(macro-F1 0.62-0.69 depending on feature set — the original accuracy wasn't small-N
-memorization); the fw_her/fw_she artifact is gone from the full model's top coefficients;
+One-page v1 answer: `docs/results-v1.md`. Current headline results (510-row models): seed-set CV is macro-F1 0.53-0.62 under
+passage-grouped folds (2026-12-03; the earlier 0.62-0.69 came from verse-level folds that
+leaked neighbouring verses across the split, and normttr is now best outright); the fw_her/fw_she artifact is gone from the full model's top coefficients;
 1 Enoch's opening theophany pericope (ch. 1 vv. 1-8) scores 70-90% prophetic across all
 four feature sets — the project's most robust transfer evidence; Sibylline Oracles under
 normttr is now plurality-prophetic (0.373) under mechanical chunking — a first; Bahman
 Yasht trends the other way (7-22% prophetic, worse each pass) and increasingly reads as a
 genuine "doesn't transfer" case. Note: 1 Enoch 1:9 (the verse Jude 1:14-15 quotes) is
 excluded from all analysis per the project owner's direction — the theophany result above
-does not depend on it (excluding it *raised* the score). See `docs/classifier.md`'s
-"Grown seed set" and "1 Enoch 1:9 excluded" sections for the full current numbers.
+does not depend on it (excluding it *raised* the score). The theophany result also
+survives retraining without Micah 1:3-4 / Nahum 1:2-8, seed verses that echo 1 Enoch
+1:3-6 (normttr 9/10 → 8/10, still Bonferroni-significant). See `docs/classifier.md`'s
+"Passage-grouped cross-validation", "1 Enoch 1:3-6 parallels" and "1 Enoch 1:9 excluded"
+sections for the full current numbers.
 
 ## In progress
 
@@ -47,6 +50,28 @@ does not depend on it (excluding it *raised* the score). See `docs/classifier.md
 
 ## Done
 
+- Fixed learner + v1 summary (2026-12-03): every feature set now saves logistic
+  regression (`--learner`, default LR). narrow, normttr, struct and structonly were
+  already LR and are unchanged. nostruct (was SVM) has floor 0.301, and ch1_theophany is 10/10.
+  full (was SVM) under LR calls 57% of uniform word salad prophetic (floor 0.567), so it's
+  retired for transfer claims. Net result is the same as before: ch1_theophany survives
+  Bonferroni under narrow/nostruct/normttr, including without the Micah/Nahum parallels.
+  Sibylline Oracles is above the floor under nostruct and normttr. Bahman Yasht doesn't
+  transfer. Wrote `docs/results-v1.md`, the one-page v1 answer.
+- Passage-grouped CV + Enoch-parallel check (2026-12-03): `src/train_classifier.py` now
+  uses `StratifiedGroupKFold` grouped by book + chapter (68 passages); `--cv verse`
+  reproduces the old numbers exactly. Macro-F1 under grouped CV: full 0.556 (was 0.692),
+  narrow 0.614 (0.676), nostruct 0.578 (0.621), normttr 0.619 (0.663), struct 0.605
+  (0.666), structonly 0.527 (0.565). (Best-learner scores; see the entry above for LR.) The full model was partly memorising passages.
+  LR vs. SVM is a noise-level pick, so narrow (LR→SVM) and nostruct (SVM→LR) changed
+  learner. Their pericope and null-control numbers moved for that reason; the other
+  four models are unchanged. Re-ran `eval_pericopes.py` and `null_control.py --rescore`
+  (new flag: rescores the same null chunks). ch1_theophany still survives Bonferroni
+  under narrow/nostruct/normttr. New `src/enoch_parallels_check.py` refits each model
+  without Micah 1:3-4 and Nahum 1:2-8 (same learner): normttr 9/10 → 8/10 (p=0.0011,
+  still survives Bonferroni), narrow and nostruct hold, and full drops 7/10 → 5/10 (no
+  longer nominal). No pericope changes Bonferroni status. Writeup in `docs/classifier.md`;
+  entry in `decisions.md`.
 - Structural features (2026-11-23): `src/structural_features.py` adds 27 order-sensitive
   features: 20 POS bigrams chosen from the seed set; clause-initial verb, conjunction and
   subject rates from the dependency parse; verb-subject inversion; first-verb position;
@@ -266,6 +291,6 @@ does not depend on it (excluding it *raised* the score). See `docs/classifier.md
 
 ## Next up
 
-- Build the hand-labeled seed set (verse/pericope-level, three classes: prophetic /
-  narrative / law-wisdom) per the README's label scheme — this is the next unstarted piece
-  of the v1 pipeline, ahead of feature extraction and the classifier itself.
+- v1 is written up in `docs/results-v1.md`. Next work is v2: more hand-picked pericopes
+  (especially prose-translated comparison material), Hebrew-side features (MACULA) or an
+  Early-Modern-English-aware parser for the structural set, and book-level held-out CV.

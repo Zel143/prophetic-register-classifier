@@ -1,25 +1,26 @@
 Feature set: normttr (20 columns)
-Model: logistic_regression
+CV: passage-level StratifiedGroupKFold(5) grouped by book+chapter
+Model: logistic_regression (best by CV: logistic_regression; --learner logistic_regression)
 
-logistic_regression: macro-F1 0.663 (+/- 0.050)
-linear_svm: macro-F1 0.641 (+/- 0.045)
+logistic_regression: macro-F1 0.619 (+/- 0.051)
+linear_svm: macro-F1 0.603 (+/- 0.033)
 
 Cross-validated classification report:
               precision    recall  f1-score   support
 
-   prophetic       0.62      0.52      0.57       184
-   narrative       0.69      0.78      0.73       180
-  law-wisdom       0.68      0.71      0.69       146
+   prophetic       0.56      0.48      0.52       184
+   narrative       0.67      0.77      0.72       180
+  law-wisdom       0.65      0.64      0.64       146
 
-    accuracy                           0.67       510
-   macro avg       0.66      0.67      0.66       510
-weighted avg       0.66      0.67      0.66       510
+    accuracy                           0.63       510
+   macro avg       0.63      0.63      0.63       510
+weighted avg       0.62      0.63      0.62       510
 
 Confusion matrix:
                  pred_prophetic  pred_narrative  pred_law-wisdom
-true_prophetic               96              50               38
-true_narrative               29             141               10
-true_law-wisdom              30              13              103
+true_prophetic               89              55               40
+true_narrative               30             139               11
+true_law-wisdom              39              14               93
 
 Feature importance (final model, fit on all seed data):
 

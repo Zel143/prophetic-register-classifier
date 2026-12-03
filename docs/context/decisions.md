@@ -5,6 +5,54 @@ alternatives were considered. Newest entries at the top.
 
 ---
 
+## 2026-12-03 — Logistic regression for every feature set; full model retired for transfer claims; v1 results summary
+
+**Decision:** `src/train_classifier.py` saves logistic regression for every feature set
+(`--learner`, default `logistic_regression`; `best` restores pick-by-CV). Both learners
+are still cross-validated and reported. The full 129-column model is retired for
+transfer claims. Added `docs/results-v1.md` as the single current-results page.
+
+**Why:** LR and SVM are within one fold-SD of each other in every set, so picking by CV
+made saved models, floors and pericope numbers change whenever the data or split did.
+LR gives class probabilities and readable coefficients. Under LR the full model calls 57%
+of uniform word salad prophetic (floor 0.567). Add its passage memorisation (largest CV
+drop), the `fw_her`/`fw_she` artifact and its reliance on the Micah/Nahum parallels, and
+nothing it says about transfer is trustworthy.
+
+**Alternatives considered:** LinearSVC everywhere (rejected: no probabilities, and it's
+not better on grouped CV for the recommended set). Keeping the full model on SVM because
+its floor was lower (rejected: choosing a learner per model by how well it handles noise
+is the same selection problem in a new form). Deleting the full model (rejected: it's
+cheap to keep and documents the history).
+
+---
+
+## 2026-12-03 — Cross-validation grouped by passage; Micah/Nahum parallel check added
+
+**Decision:** `src/train_classifier.py` now cross-validates with `StratifiedGroupKFold`,
+grouping by book + chapter, instead of verse-level `StratifiedKFold`. `--cv verse` keeps
+the old split for reproduction only. Added `src/enoch_parallels_check.py`, which refits
+each saved model without Micah 1:3-4 and Nahum 1:2-8 (seed verses whose imagery parallels
+1 Enoch 1:3-6) and re-reads the pericopes against the noise floor. Added `--rescore` to
+`src/null_control.py` so retrained models can be scored on the same null chunks.
+
+**Why:** The seed set is contiguous verse ranges, so verse-level folds put neighbouring
+verses of one passage in both train and test. That inflated CV, worst for the full
+function-word model (0.692 → 0.556). The parallel check applies the same reasoning as the
+1 Enoch 1:9 exclusion to a softer overlap. The headline theophany result survives it
+under normttr, narrow and nostruct.
+
+**Alternatives considered:** Grouping by book (not the default: it's a stricter, different
+question, whether register generalises to unseen books, and with only 35 books the folds
+are lumpy; worth running separately). Leave-one-
+passage-out (rejected: 68 folds give a noisier per-fold estimate, and the comparison
+with earlier 5-fold numbers is less direct). Removing Micah 1:3-4 / Nahum 1:2-8 from the
+seed set (rejected: they're canonical prophetic text labelled on their own merits; the
+check shows what they contribute instead). Letting the parallel check re-pick LR vs. SVM
+(rejected: the pick is noise-level and would confound a data-only comparison).
+
+---
+
 ## 2026-11-23 — Added order-sensitive structural features as sidecars; archaic verbs modernized for parsing only
 
 **Decision:** Added `src/structural_features.py`, which writes sidecar CSVs

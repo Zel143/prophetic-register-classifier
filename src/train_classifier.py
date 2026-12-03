@@ -36,6 +36,21 @@ fixable by normalization, rather than a deeper genre-form difference.
 
 Usage:
     python src/train_classifier.py [--features all|narrow|nostruct|normttr|struct|structonly]
+                                   [--cv passage|verse]
+                                   [--learner logistic_regression|linear_svm|best]
+
+Both learners are still cross-validated and reported, but the saved model
+is logistic regression for every feature set by default. The two score
+within fold noise of each other, so choosing by CV made the saved model
+flip with any change to the data or split. LR also gives class
+probabilities and readable coefficients.
+
+Cross-validation is grouped by passage (book + chapter) via
+StratifiedGroupKFold. The seed set is contiguous verse ranges, and the
+original verse-level split let neighbouring verses of the same passage
+land in both train and test folds, which inflated CV scores (full model
+0.692 -> 0.556 once grouped). --cv verse reproduces the old numbers and
+writes *_versecv outputs so the main results are untouched.
 
 --features struct is normttr plus the order-sensitive struct_* columns from
 src/structural_features.py (POS bigrams, clause-initial verb/conjunction/
@@ -52,7 +67,9 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, confusion_matrix
-from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_val_score
+from sklearn.model_selection import (
+    StratifiedGroupKFold, StratifiedKFold, cross_val_predict, cross_val_score,
+)
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import LinearSVC
@@ -139,16 +156,33 @@ def load_seed_data(mode):
     return df, X, y, feature_cols
 
 
-def evaluate_models(X, y):
+def passage_groups(df):
+    """One CV group per passage (book + chapter).
+
+    The seed set is built from contiguous verse ranges, so neighbouring verses
+    share vocabulary, speaker, and topic. Splitting by verse puts those
+    neighbours on both sides of a fold and inflates CV scores. Grouping by
+    book + chapter keeps each passage on one side.
+    """
+    return (df["book"].astype(str) + " " + df["chapter"].astype(str)).values
+
+
+def make_cv(cv_mode):
+    if cv_mode == "verse":
+        return StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+    return StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=0)
+
+
+def evaluate_models(X, y, groups=None, cv_mode="passage"):
     """5-fold CV comparison of logistic regression vs. linear SVM."""
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+    cv = make_cv(cv_mode)
     results = {}
     for name, clf in [
         ("logistic_regression", LogisticRegression(max_iter=2000)),
         ("linear_svm", LinearSVC(max_iter=5000)),
     ]:
         pipe = Pipeline([("scale", StandardScaler()), ("clf", clf)])
-        scores = cross_val_score(pipe, X, y, cv=cv, scoring="f1_macro")
+        scores = cross_val_score(pipe, X, y, groups=groups, cv=cv, scoring="f1_macro")
         results[name] = scores
         print(f"{name}: macro-F1 {scores.mean():.3f} (+/- {scores.std():.3f}) across 5 folds")
     return results
@@ -163,11 +197,11 @@ def fit_final_model(X, y, feature_cols, best_name, model_path):
     return pipe
 
 
-def cv_confusion_report(X, y, best_name):
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+def cv_confusion_report(X, y, best_name, groups=None, cv_mode="passage"):
+    cv = make_cv(cv_mode)
     clf = LogisticRegression(max_iter=2000) if best_name == "logistic_regression" else LinearSVC(max_iter=5000)
     pipe = Pipeline([("scale", StandardScaler()), ("clf", clf)])
-    y_pred = cross_val_predict(pipe, X, y, cv=cv)
+    y_pred = cross_val_predict(pipe, X, y, groups=groups, cv=cv)
     report = classification_report(y, y_pred, labels=CLASSES)
     cm = confusion_matrix(y, y_pred, labels=CLASSES)
     cm_df = pd.DataFrame(cm, index=[f"true_{c}" for c in CLASSES], columns=[f"pred_{c}" for c in CLASSES])
@@ -211,21 +245,40 @@ def apply_to_transfer(pipe, feature_cols, pred_path, mode="all"):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--features", choices=["all", "narrow", "nostruct", "normttr", "struct", "structonly"], default="all")
+    parser.add_argument(
+        "--cv", choices=["passage", "verse"], default="passage",
+        help="passage (default): StratifiedGroupKFold grouped by book+chapter, so "
+             "neighbouring verses never straddle a fold. verse: the original "
+             "verse-level StratifiedKFold, kept only to reproduce the pre-2026-12 numbers.",
+    )
+    parser.add_argument(
+        "--learner", choices=["logistic_regression", "linear_svm", "best"],
+        default="logistic_regression",
+        help="Model to save. Default logistic_regression for every feature set: "
+             "LR and SVM score within fold noise of each other, so picking by CV "
+             "made the saved model flip whenever the data or split changed. "
+             "'best' restores the old pick-by-CV behaviour.",
+    )
     args = parser.parse_args()
     suffix = "" if args.features == "all" else f"_{args.features}"
+    if args.cv == "verse":
+        suffix += "_versecv"
     model_path = os.path.join(RESULTS_DIR, f"classifier{suffix}.joblib")
     eval_path = os.path.join(RESULTS_DIR, f"classifier_eval{suffix}.txt")
     pred_path = os.path.join(RESULTS_DIR, f"transfer_predictions{suffix}.csv")
 
     df, X, y, feature_cols = load_seed_data(args.features)
+    groups = passage_groups(df)
     print(f"feature set: {args.features} ({len(feature_cols)} columns)")
     print(f"seed set: {len(df)} rows, classes: {pd.Series(y).value_counts().to_dict()}")
+    print(f"CV: {args.cv}-level 5-fold ({len(set(groups))} passages)")
 
-    cv_results = evaluate_models(X, y)
-    best_name = max(cv_results, key=lambda k: cv_results[k].mean())
-    print(f"\nbest model by macro-F1: {best_name}")
+    cv_results = evaluate_models(X, y, groups, args.cv)
+    cv_best = max(cv_results, key=lambda k: cv_results[k].mean())
+    best_name = cv_best if args.learner == "best" else args.learner
+    print(f"\nbest by CV macro-F1: {cv_best}; saving: {best_name}")
 
-    report, cm_df = cv_confusion_report(X, y, best_name)
+    report, cm_df = cv_confusion_report(X, y, best_name, groups, args.cv)
     print("\nCross-validated classification report:")
     print(report)
     print("Confusion matrix:")
@@ -238,7 +291,9 @@ def main():
 
     with open(eval_path, "w", encoding="utf-8") as f:
         f.write(f"Feature set: {args.features} ({len(feature_cols)} columns)\n")
-        f.write(f"Model: {best_name}\n\n")
+        f.write(f"CV: {args.cv}-level StratifiedGroupKFold(5) grouped by book+chapter\n"
+                if args.cv == "passage" else "CV: verse-level StratifiedKFold(5)\n")
+        f.write(f"Model: {best_name} (best by CV: {cv_best}; --learner {args.learner})\n\n")
         for name, scores in cv_results.items():
             f.write(f"{name}: macro-F1 {scores.mean():.3f} (+/- {scores.std():.3f})\n")
         f.write("\nCross-validated classification report:\n")

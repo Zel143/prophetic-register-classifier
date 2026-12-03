@@ -31,6 +31,12 @@ canonize 1 Enoch.)
 
 ## Status
 
+**v1 results: [docs/results-v1.md](docs/results-v1.md)**, a one-page answer with every
+number read against the noise floor. In short: prophetic register is detectable inside
+the canon (macro-F1 0.62, passage-held-out), 1 Enoch's opening theophany reads as
+prophetic far above noise under every recommended model, Sibylline Oracles is marginally
+above noise, and Bahman Yasht doesn't transfer. The rest of this section is the history.
+
 Data, seed set (510 hand-labeled verses), feature extraction, and a
 classifier evaluated across four feature sets and two sampling methods
 (mechanical chunking and hand-picked pericopes) are all in place — see
@@ -45,6 +51,14 @@ set; Bahman Yasht increasingly reads as a genuine "doesn't transfer" case.
 The overall transfer question remains open — see `docs/classifier.md` for
 the full accounting.
 
+**Passage-grouped CV (2026-12-03):** cross-validation now holds out whole passages
+(book + chapter) instead of single verses, because neighbouring verses leaked across
+folds. CV scores fell to 0.53-0.62 macro-F1 (full model 0.69 → 0.55; normttr, the
+recommended set, 0.66 → 0.62 and now the best saved model). Every feature set now saves
+logistic regression rather than picking LR vs. SVM by a noise-level CV margin. The 1 Enoch theophany result still
+holds, including after retraining without the Micah 1:3-4 / Nahum 1:2-8 verses that echo
+it (normttr 8/10, survives Bonferroni). See [docs/classifier.md](docs/classifier.md).
+
 **Null control (2026-11-23):** `src/null_control.py` measures how often the models call
 random KJV word salad or shuffled verses "prophetic". The answer is 23-37%, not 0, and
 that floor now replaces 0% as the comparison point. The 1 Enoch theophany pericope clears
@@ -53,7 +67,7 @@ it with Bonferroni correction. Under mechanical chunking, only Sibylline Oracles
 
 **Structural features (2026-11-23):** order-sensitive features (POS bigrams,
 clause-initial verb/conjunction patterns, verb-subject inversion) separate the three
-classes at macro-F1 0.565 *from structure alone*. So register has a measurable
+classes at macro-F1 0.527 *from structure alone* (passage-grouped CV). So register has a measurable
 structural component in the canon. That signal doesn't yet transfer measurably, partly
 because a modern parser reads KJV poetic inversion like noise. See
 [docs/structural-features.md](docs/structural-features.md).

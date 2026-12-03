@@ -1,25 +1,26 @@
 Feature set: narrow (24 columns)
-Model: logistic_regression
+CV: passage-level StratifiedGroupKFold(5) grouped by book+chapter
+Model: logistic_regression (best by CV: linear_svm; --learner logistic_regression)
 
-logistic_regression: macro-F1 0.676 (+/- 0.037)
-linear_svm: macro-F1 0.652 (+/- 0.027)
+logistic_regression: macro-F1 0.596 (+/- 0.055)
+linear_svm: macro-F1 0.614 (+/- 0.045)
 
 Cross-validated classification report:
               precision    recall  f1-score   support
 
-   prophetic       0.63      0.53      0.58       184
-   narrative       0.71      0.81      0.76       180
-  law-wisdom       0.69      0.71      0.70       146
+   prophetic       0.52      0.48      0.50       184
+   narrative       0.68      0.77      0.72       180
+  law-wisdom       0.60      0.56      0.58       146
 
-    accuracy                           0.68       510
-   macro avg       0.68      0.68      0.68       510
-weighted avg       0.68      0.68      0.68       510
+    accuracy                           0.61       510
+   macro avg       0.60      0.60      0.60       510
+weighted avg       0.60      0.61      0.60       510
 
 Confusion matrix:
                  pred_prophetic  pred_narrative  pred_law-wisdom
-true_prophetic               98              47               39
-true_narrative               27             145                8
-true_law-wisdom              30              12              104
+true_prophetic               88              51               45
+true_narrative               31             139               10
+true_law-wisdom              49              15               82
 
 Feature importance (final model, fit on all seed data):
 

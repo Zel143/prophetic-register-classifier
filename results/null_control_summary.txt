@@ -5,15 +5,15 @@ pred_full           law-wisdom  narrative  prophetic
 condition                                           
 word_salad_uniform       0.912      0.021      0.067
 word_salad_freq          0.269      0.412      0.319
-verse_shuffle            0.243      0.412      0.345
-verse_flat               0.205      0.421      0.374
+verse_shuffle            0.245      0.410      0.345
+verse_flat               0.205      0.420      0.375
 random_verse             0.242      0.363      0.395
-  pair agreement (shuffled vs. same verse unshuffled): 0.853
+  pair agreement (shuffled vs. same verse unshuffled): 0.852
   noise floor (max over noise conditions): 0.345
   KJV base rate (random_verse):            0.395
   1_enoch            0.359 prophetic  (+0.014 vs floor, -0.036 vs base rate)
   bahman_yasht       0.224 prophetic  (-0.121 vs floor, -0.171 vs base rate)
-  sibylline_oracles  0.313 prophetic  (-0.032 vs floor, -0.082 vs base rate)
+  sibylline_oracles  0.312 prophetic  (-0.033 vs floor, -0.083 vs base rate)
   hand-picked pericopes vs floor (one-sided exact binomial, H0: p = 0.345):
     1_enoch            ch10_judgment                  14/25  = 0.56  p=0.0224  *
     1_enoch            ch14_throne_vision              8/26  = 0.31  p=0.7228
@@ -32,59 +32,59 @@ random_verse             0.242      0.363      0.395
 --- narrow model: predicted-label mix per condition ---
 pred_narrow         law-wisdom  narrative  prophetic
 condition                                           
-word_salad_uniform       0.614      0.013      0.373
-word_salad_freq          0.167      0.516      0.317
-verse_shuffle            0.213      0.462      0.325
-verse_flat               0.267      0.438      0.295
-random_verse             0.266      0.414      0.320
-  pair agreement (shuffled vs. same verse unshuffled): 0.787
-  noise floor (max over noise conditions): 0.373
-  KJV base rate (random_verse):            0.320
-  1_enoch            0.265 prophetic  (-0.108 vs floor, -0.055 vs base rate)
-  bahman_yasht       0.133 prophetic  (-0.240 vs floor, -0.187 vs base rate)
-  sibylline_oracles  0.322 prophetic  (-0.051 vs floor, +0.002 vs base rate)
-  hand-picked pericopes vs floor (one-sided exact binomial, H0: p = 0.373):
-    1_enoch            ch10_judgment                  11/25  = 0.44  p=0.3092
-    1_enoch            ch14_throne_vision              6/26  = 0.23  p=0.9601
-    1_enoch            ch1_theophany                   9/10  = 0.90  p=0.0009  **
-    1_enoch            ch6-7_watchers                  3/15  = 0.20  p=0.9572
-    1_enoch            ch94_woes                       4/9   = 0.44  p=0.4492
-    bahman_yasht       ch1_ahuramazda_oracle           1/2   = 0.50  p=0.6069
+word_salad_uniform       0.864      0.070      0.066
+word_salad_freq          0.203      0.575      0.222
+verse_shuffle            0.249      0.514      0.237
+verse_flat               0.296      0.479      0.225
+random_verse             0.294      0.459      0.247
+  pair agreement (shuffled vs. same verse unshuffled): 0.807
+  noise floor (max over noise conditions): 0.237
+  KJV base rate (random_verse):            0.247
+  1_enoch            0.223 prophetic  (-0.014 vs floor, -0.024 vs base rate)
+  bahman_yasht       0.080 prophetic  (-0.157 vs floor, -0.167 vs base rate)
+  sibylline_oracles  0.288 prophetic  (+0.051 vs floor, +0.041 vs base rate)
+  hand-picked pericopes vs floor (one-sided exact binomial, H0: p = 0.237):
+    1_enoch            ch10_judgment                  10/25  = 0.40  p=0.0519
+    1_enoch            ch14_throne_vision              4/26  = 0.15  p=0.8956
+    1_enoch            ch1_theophany                   9/10  = 0.90  p=0.0000  **
+    1_enoch            ch6-7_watchers                  1/15  = 0.07  p=0.9827
+    1_enoch            ch94_woes                       4/9   = 0.44  p=0.1423
+    bahman_yasht       ch1_ahuramazda_oracle           1/2   = 0.50  p=0.4178
     bahman_yasht       ch1_zoroaster_dream             0/2   = 0.00  p=1.0000
-    bahman_yasht       final_resurrection_oracle       4/14  = 0.29  p=0.8285
-    sibylline_oracles  book1_creation                  2/21  = 0.10  p=0.9993
-    sibylline_oracles  book1_prophecy_of_christ        8/17  = 0.47  p=0.2763
-    sibylline_oracles  book3_oracle_against_idolatry   2/12  = 0.17  p=0.9700
-    sibylline_oracles  book3_woe_babylon               2/6   = 0.33  p=0.7224
+    bahman_yasht       final_resurrection_oracle       3/14  = 0.21  p=0.6798
+    sibylline_oracles  book1_creation                  1/21  = 0.05  p=0.9966
+    sibylline_oracles  book1_prophecy_of_christ       10/17  = 0.59  p=0.0020  **
+    sibylline_oracles  book3_oracle_against_idolatry   2/12  = 0.17  p=0.8160
+    sibylline_oracles  book3_woe_babylon               1/6   = 0.17  p=0.8027
     * p < 0.05   ** survives Bonferroni across the 12 pericopes (p < 0.0042)
 
 --- nostruct model: predicted-label mix per condition ---
 pred_nostruct       law-wisdom  narrative  prophetic
 condition                                           
-word_salad_uniform       0.895      0.080      0.025
-word_salad_freq          0.285      0.493      0.222
-verse_shuffle            0.222      0.552      0.226
-verse_flat               0.224      0.548      0.228
-random_verse             0.220      0.547      0.233
-  pair agreement (shuffled vs. same verse unshuffled): 0.790
-  noise floor (max over noise conditions): 0.226
-  KJV base rate (random_verse):            0.233
-  1_enoch            0.209 prophetic  (-0.017 vs floor, -0.024 vs base rate)
-  bahman_yasht       0.074 prophetic  (-0.152 vs floor, -0.159 vs base rate)
-  sibylline_oracles  0.282 prophetic  (+0.056 vs floor, +0.049 vs base rate)
-  hand-picked pericopes vs floor (one-sided exact binomial, H0: p = 0.226):
-    1_enoch            ch10_judgment                  10/25  = 0.40  p=0.0386  *
-    1_enoch            ch14_throne_vision              3/26  = 0.12  p=0.9535
-    1_enoch            ch1_theophany                   8/10  = 0.80  p=0.0002  **
-    1_enoch            ch6-7_watchers                  1/15  = 0.07  p=0.9786
-    1_enoch            ch94_woes                       4/9   = 0.44  p=0.1239
-    bahman_yasht       ch1_ahuramazda_oracle           1/2   = 0.50  p=0.4009
+word_salad_uniform       0.751      0.056      0.193
+word_salad_freq          0.242      0.457      0.301
+verse_shuffle            0.195      0.522      0.283
+verse_flat               0.205      0.526      0.269
+random_verse             0.203      0.523      0.274
+  pair agreement (shuffled vs. same verse unshuffled): 0.767
+  noise floor (max over noise conditions): 0.301
+  KJV base rate (random_verse):            0.274
+  1_enoch            0.243 prophetic  (-0.058 vs floor, -0.031 vs base rate)
+  bahman_yasht       0.114 prophetic  (-0.187 vs floor, -0.160 vs base rate)
+  sibylline_oracles  0.338 prophetic  (+0.037 vs floor, +0.064 vs base rate)
+  hand-picked pericopes vs floor (one-sided exact binomial, H0: p = 0.301):
+    1_enoch            ch10_judgment                  10/25  = 0.40  p=0.1925
+    1_enoch            ch14_throne_vision              4/26  = 0.15  p=0.9747
+    1_enoch            ch1_theophany                  10/10  = 1.00  p=0.0000  **
+    1_enoch            ch6-7_watchers                  1/15  = 0.07  p=0.9954
+    1_enoch            ch94_woes                       4/9   = 0.44  p=0.2726
+    bahman_yasht       ch1_ahuramazda_oracle           1/2   = 0.50  p=0.5114
     bahman_yasht       ch1_zoroaster_dream             0/2   = 0.00  p=1.0000
-    bahman_yasht       final_resurrection_oracle       3/14  = 0.21  p=0.6442
-    sibylline_oracles  book1_creation                  2/21  = 0.10  p=0.9671
-    sibylline_oracles  book1_prophecy_of_christ       10/17  = 0.59  p=0.0014  **
-    sibylline_oracles  book3_oracle_against_idolatry   1/12  = 0.08  p=0.9538
-    sibylline_oracles  book3_woe_babylon               1/6   = 0.17  p=0.7850
+    bahman_yasht       final_resurrection_oracle       3/14  = 0.21  p=0.8411
+    sibylline_oracles  book1_creation                  2/21  = 0.10  p=0.9946
+    sibylline_oracles  book1_prophecy_of_christ       11/17  = 0.65  p=0.0033  **
+    sibylline_oracles  book3_oracle_against_idolatry   2/12  = 0.17  p=0.9161
+    sibylline_oracles  book3_woe_babylon               1/6   = 0.17  p=0.8834
     * p < 0.05   ** survives Bonferroni across the 12 pericopes (p < 0.0042)
 
 --- normttr model: predicted-label mix per condition ---

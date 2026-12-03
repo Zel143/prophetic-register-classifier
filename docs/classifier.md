@@ -2,7 +2,7 @@
 
 `src/train_classifier.py` trains on `results/seed_set_features.csv`,
 compares logistic regression against a linear SVM by 5-fold cross-validated
-macro-F1, fits the better one on the full seed set, and applies it to
+macro-F1 (folds grouped by passage, i.e. book + chapter, since 2026-12-03), fits the better one on the full seed set, and applies it to
 `results/transfer_features.csv` (built by `src/chunk_transfer_corpora.py`,
 which sentence-chunks the three transfer corpora and runs the same feature
 extraction used on the seed set). Run in order:
@@ -14,7 +14,9 @@ python src/train_classifier.py --features narrow     # results/classifier_narrow
 python src/train_classifier.py --features nostruct   # results/classifier_nostruct* etc.
 python src/train_classifier.py --features normttr    # results/classifier_normttr* etc.
 python src/transfer_pericopes.py                      # hand-picked pericopes, see below
-python src/eval_pericopes.py                          # applies all four saved models to them
+python src/eval_pericopes.py                          # applies all saved models to them
+python src/null_control.py --rescore                  # re-read the noise floor with the new models
+python src/enoch_parallels_check.py                   # Micah/Nahum parallel sensitivity check
 ```
 
 `--features narrow` drops the 92 `fw_*` function-word columns and keeps
@@ -39,6 +41,85 @@ predictions and class probabilities for all three transfer corpora),
 `results/transfer_pericope_chunks_features.csv` and
 `results/transfer_pericopes_predictions.csv` (hand-picked pericopes,
 sentence-chunked within each — see "Hand-picked pericopes" below for why).
+
+## Passage-grouped cross-validation (2026-12-03): earlier CV numbers were optimistic
+
+The seed set is contiguous verse ranges. Until now the CV split was verse-level
+(`StratifiedKFold`), so neighbouring verses of the same passage landed in both the
+training and the test folds. Neighbours share speaker, topic, names and vocabulary, so a
+model could score well on a test verse partly by recognising its passage. CV now uses
+`StratifiedGroupKFold` with book + chapter as the group (68 passages), so a passage is
+never on both sides. `--cv verse` reproduces the old numbers exactly.
+
+| feature set | verse-level CV (old) | passage-grouped CV (new) | learner picked (old → new) |
+|---|---|---|---|
+| full | 0.692 (LR 0.687) | **0.556** (LR 0.552) | SVM → SVM |
+| narrow | 0.676 | **0.614** | LR → SVM |
+| nostruct | 0.621 | **0.578** | SVM → LR |
+| normttr | 0.663 | **0.619** | LR → LR |
+| struct | 0.666 | **0.605** | LR → LR |
+| structonly | 0.565 | **0.527** | LR → LR |
+
+**The full model lost the most (−0.14).** Its 92 function-word columns were partly
+memorising passages, which fits the `fw_her`/`fw_she` finding further down. **normttr lost
+the least among the reduced sets and is now the best model on CV outright**, which backs
+recommending it. structonly is still far above chance (≈0.33), so the structural signal
+is real, just smaller than reported.
+
+**Learner choice is noise.** LR and SVM are within one fold-standard-deviation of each
+other in every set, so the pick flips when the split changes: narrow went LR → SVM and
+nostruct SVM → LR. Their saved models, transfer predictions and noise floors changed for
+that reason, not because of leakage. normttr, struct and structonly kept their learner;
+their saved models are the same fit as before and their transfer predictions are
+label-for-label identical. A fixed learner per feature set would stop this churn and is
+worth doing before v1.
+
+**What moved downstream** (re-run with `eval_pericopes.py` and `null_control.py
+--rescore`, which rescores the same 5000 null chunks):
+
+- ch1_theophany still survives Bonferroni under narrow (9/10), nostruct (now 10/10) and
+  normttr (9/10). Full stays at 7/10, nominal only.
+- Under narrow, the Sibylline "Prophecy of Christ" pericope now also survives Bonferroni
+  (10/17 against a 0.237 floor). Under nostruct it still does (11/17).
+- Mechanical chunking: narrow's floor fell from 0.373 to 0.237, and Sibylline Oracles now
+  clears it (0.288, +0.051). nostruct's floor rose from 0.226 to 0.301, and Sibylline Oracles still
+  clears it (+0.037). 1 Enoch and Bahman Yasht stay at or below the floor everywhere.
+
+The qualitative picture is unchanged: the 1 Enoch theophany is the robust result,
+Sibylline Oracles is marginally above the floor under the reduced sets, and Bahman Yasht
+doesn't transfer. Every CV number in the sections below this one is from verse-level
+splits and overstates accuracy by about 0.04-0.14.
+
+## 1 Enoch 1:3-6 parallels in the seed set (2026-12-03)
+
+Micah 1:3-4 and Nahum 1:2-8 are in the prophetic seed class, and their imagery tracks
+1 Enoch 1:3-6 closely: God comes forth from his dwelling and treads the high places,
+mountains melt like wax, the earth quakes before him. This is a softer version of the
+1 Enoch 1:9 / Jude 1:14-15 problem: no quotation, but enough shared theophany vocabulary
+that the ch1_theophany score could partly reflect recognising the parallel rather than
+the register. `src/enoch_parallels_check.py` refits each saved pipeline (same features,
+same learner) without those 9 verses and re-reads ch1_theophany against that model's own
+noise floor (`results/enoch_parallels_check.txt`):
+
+| model | with parallels | without parallels |
+|---|---|---|
+| full | 7/10, p=0.024 | **5/10, p=0.24** |
+| narrow | 9/10, p<0.0001 ** | 9/10, p<0.0001 ** |
+| nostruct | 10/10, p<0.0001 ** | 8/10, p=0.0010 ** |
+| normttr | 9/10, p=0.0002 ** | **8/10, p=0.0011 \*\*** |
+| struct | 8/10, p=0.053 | 9/10, p=0.009 |
+| structonly | 7/10, p=0.028 | 7/10, p=0.018 |
+
+\*\* = survives Bonferroni across the 12 pericopes (p < 0.0042).
+
+**The headline result survives.** Under the recommended normttr set the theophany drops
+one chunk (9/10 → 8/10) and still clears the floor with Bonferroni correction. narrow and
+nostruct also hold. No pericope changes Bonferroni status under any model.
+**The full model is the exception:** it falls from 7/10 to 5/10, which is no longer even
+nominally above its floor. Its function-word profile was leaning on the Micah/Nahum
+parallels, which is one more reason not to cite it. The parallels stay in the seed set:
+they're canonical prophetic text, labelled on their own merits. Any claim about the
+theophany result should cite the without-parallels numbers alongside the main ones.
 
 ## Null-control baseline (2026-11-23): read every number below against the floor
 
@@ -125,7 +206,9 @@ just compliant: it removes the possibility that the pericope's strong
 score was partly an artifact of the model matching text near-identical to
 a seed-set verse (Jude 1:14-15). The surrounding theophany — God coming
 forth, mountains melting, judgment announced — carries the prophetic-
-register signal entirely on its own. References to "the Jude-quoted
+register signal entirely on its own (but see "1 Enoch 1:3-6 parallels in the seed set"
+above: some of that signal is shared with Micah 1:3-4 / Nahum 1:2-8, and the result still
+holds without them). References to "the Jude-quoted
 pericope" in earlier sections below describe evaluations run before this
 exclusion and are retained as history.
 

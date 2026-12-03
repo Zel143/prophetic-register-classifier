@@ -1,61 +1,62 @@
 Feature set: nostruct (20 columns)
-Model: linear_svm
+CV: passage-level StratifiedGroupKFold(5) grouped by book+chapter
+Model: logistic_regression
 
-logistic_regression: macro-F1 0.619 (+/- 0.037)
-linear_svm: macro-F1 0.621 (+/- 0.050)
+logistic_regression: macro-F1 0.578 (+/- 0.078)
+linear_svm: macro-F1 0.570 (+/- 0.070)
 
 Cross-validated classification report:
               precision    recall  f1-score   support
 
-   prophetic       0.65      0.47      0.54       184
-   narrative       0.62      0.80      0.70       180
-  law-wisdom       0.63      0.63      0.63       146
+   prophetic       0.53      0.46      0.49       184
+   narrative       0.61      0.76      0.67       180
+  law-wisdom       0.63      0.55      0.59       146
 
-    accuracy                           0.63       510
-   macro avg       0.63      0.63      0.62       510
-weighted avg       0.63      0.63      0.62       510
+    accuracy                           0.59       510
+   macro avg       0.59      0.59      0.59       510
+weighted avg       0.59      0.59      0.58       510
 
 Confusion matrix:
                  pred_prophetic  pred_narrative  pred_law-wisdom
-true_prophetic               86              59               39
-true_narrative               21             144               15
-true_law-wisdom              25              29               92
+true_prophetic               84              61               39
+true_narrative               35             136                9
+true_law-wisdom              39              26               81
 
 Feature importance (final model, fit on all seed data):
 
 Top features for 'law-wisdom':
-  pos_verb                       -0.364
-  pos_adp                        -0.345
-  pos_pron                       -0.312
-  pos_aux                        -0.294
-  pos_propn                      -0.284
-  pos_sconj                      -0.275
-  pos_cconj                      -0.273
-  divine_speech_formula          -0.215
+  divine_speech_formula          -0.384
+  second_person_density          +0.375
+  pos_sconj                      -0.352
+  pos_adp                        -0.315
+  ttr                            +0.314
+  pos_verb                       -0.313
+  future_modal_density           +0.308
+  pos_noun                       +0.302
 
 Top features for 'narrative':
-  future_modal_density           -0.384
-  divine_speech_formula          -0.314
-  pos_noun                       -0.226
-  pos_num                        +0.192
-  pos_adj                        -0.181
-  imperative_density             -0.148
-  pos_cconj                      +0.133
-  ttr                            -0.111
+  future_modal_density           -0.689
+  divine_speech_formula          -0.427
+  pos_num                        +0.382
+  pos_noun                       -0.368
+  pos_adj                        -0.319
+  imperative_density             -0.297
+  pos_cconj                      +0.264
+  vocative_density               -0.239
 
 Top features for 'prophetic':
-  pos_pron                       +0.444
-  pos_noun                       +0.390
-  divine_speech_formula          +0.370
-  pos_verb                       +0.360
-  pos_adp                        +0.331
-  pos_propn                      +0.301
-  pos_aux                        +0.284
-  pos_adj                        +0.256
+  divine_speech_formula          +0.811
+  future_modal_density           +0.381
+  pos_verb                       +0.236
+  pos_num                        -0.183
+  pos_intj                       +0.173
+  pos_sconj                      +0.164
+  pos_adp                        +0.154
+  pos_pron                       +0.154
 
 Transfer-corpus predicted-label proportions:
 predicted_label    law-wisdom  narrative  prophetic
 corpus                                             
-1_enoch                 0.214      0.577      0.209
-bahman_yasht            0.369      0.557      0.074
-sibylline_oracles       0.354      0.364      0.282
+1_enoch                 0.204      0.553      0.243
+bahman_yasht            0.338      0.548      0.114
+sibylline_oracles       0.337      0.325      0.338

@@ -37,6 +37,14 @@ The **noise floor** is the highest prophetic share among the three noise conditi
 
 ## Results (prophetic share)
 
+> **2026-12-03:** after the switch to passage-grouped CV, the narrow and nostruct models
+> changed learner (see "Passage-grouped cross-validation" in [classifier.md](classifier.md)),
+> so their rows below are stale. Current floors from `results/null_control_summary.txt`
+> (rescored on the same chunks with `--rescore`): full 0.345, **narrow 0.237**,
+> **nostruct 0.301**, normttr 0.302. The findings below still hold. ch1_theophany survives
+> Bonferroni under narrow, nostruct and normttr, and Sibylline Oracles is above the floor
+> under narrow, nostruct and normttr.
+
 | Model | uniform salad | freq salad | shuffle | random verse | **floor** |
 |---|---|---|---|---|---|
 | full | 0.067 | 0.319 | 0.345 | 0.395 | **0.345** |
@@ -106,6 +114,9 @@ result holds up against a real null. That result already excludes 1 Enoch 1:9 (s
   *max* across the noise conditions, which makes it the conservative choice.
 
 ## Reproduce
+
+After retraining, `python src/null_control.py --rescore` rescores the saved null chunks
+with the current models instead of rebuilding them (no KJV clone or spaCy model needed).
 
 ```
 python src/setup_data.py --kjv-only   # if data/Bible-kjv/ is missing

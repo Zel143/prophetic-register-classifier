@@ -40,15 +40,21 @@ corpus and every null condition goes through the same function.
 
 ### Seed-set cross-validation (5-fold, macro-F1)
 
-| Feature set | Columns | Macro-F1 |
-|---|---|---|
-| normttr (current recommended) | 20 | 0.666 |
-| **struct** (normttr + structural) | 47 | 0.663 |
-| **structonly** | 27 | **0.565** |
-| chance (3 balanced classes) | | ≈0.33 |
+| Feature set | Columns | Macro-F1, verse-level folds (original) | Macro-F1, passage-grouped folds (2026-12-03) |
+|---|---|---|---|
+| normttr (current recommended) | 20 | 0.663 | 0.619 |
+| **struct** (normttr + structural) | 47 | 0.666 | 0.605 |
+| **structonly** | 27 | **0.565** | **0.527** |
+| chance (3 balanced classes) | | ≈0.33 | ≈0.33 |
+
+The original version of this table had the normttr and struct numbers swapped; the
+values above match `results/classifier_eval_*.txt`. The passage-grouped column is the
+honest one: verse-level folds let neighbouring verses of a passage sit on both sides of
+the split (see "Passage-grouped cross-validation" in [classifier.md](classifier.md)).
 
 **Structure alone carries real register signal.** A model that sees no word identities
-or counts, only POS order and clause shape, gets 0.565, far above chance. Its strongest
+or counts, only POS order and clause shape, gets 0.527 under passage-grouped CV (0.565
+with the original verse-level folds), far above chance. Its strongest
 coefficients are the patterns biblical-studies readers would predict:
 
 - **narrative**: conjunction-initial clauses (+0.60), the KJV "And he…" chain; it is
@@ -58,7 +64,8 @@ coefficients are the patterns biblical-studies readers would predict:
 - **law-wisdom**: the verb comes later in the clause (+0.33), fewer "And"-initial
   clauses (−0.43)
 
-**Combined with normttr, structure adds nothing on CV** (0.663 vs 0.666). On this
+**Combined with normttr, structure adds nothing on CV** (0.666 vs 0.663 verse-level;
+0.605 vs 0.619 passage-grouped, so slightly worse). On this
 510-verse seed set, its signal overlaps with what the bag-of-words features already
 capture.
 
@@ -116,7 +123,7 @@ bag-of-words models. Under struct it scores 8/10 against the inflated 0.498 floo
 ## What this means for the hypothesis
 
 1. **Register has a structural component in the canon itself.** Structure alone
-   separates prophetic, narrative and law-wisdom at 0.565 macro-F1, and the features
+   separates prophetic, narrative and law-wisdom at 0.527 macro-F1 (passage-grouped CV), and the features
    that drive it are linguistically meaningful.
 2. **That structural signal doesn't yet transfer measurably.** Part of the reason is the
    modern parser: it can't tell poetic inversion from noise, which shows up as the

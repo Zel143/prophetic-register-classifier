@@ -52,7 +52,7 @@ of an arbitrary KJV verse the model calls prophetic, which is the fair
 comparison for "is X% prophetic high?".
 
 Usage:
-    python src/null_control.py [--n 1000] [--seed 143]
+    python src/null_control.py [--n 1000] [--seed 143] [--rescore]
 """
 import argparse
 import glob
@@ -199,13 +199,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=1000, help="chunks per condition")
     ap.add_argument("--seed", type=int, default=143)
+    ap.add_argument(
+        "--rescore", action="store_true",
+        help="Skip chunk building and feature extraction; rescore the saved "
+             "null_control_features.csv with the current models. Use after "
+             "retraining, so the null chunks stay byte-identical.",
+    )
     args = ap.parse_args()
 
-    df = build_chunks(args.n, args.seed)
-    print(f"built {len(df)} chunks ({args.n} per condition, seed={args.seed})")
-    feats = extract(df)
-    os.makedirs(RESULTS_DIR, exist_ok=True)
-    feats.to_csv(FEATURES_OUT, index=False)
+    if args.rescore:
+        feats = pd.read_csv(FEATURES_OUT)
+        df = pd.read_csv(PRED_OUT)[["condition", "chunk_id", "source_ref", "text"]]
+        assert (df["condition"].values == feats["condition"].values).all()
+        args.n = len(df) // len(CONDITIONS)
+        print(f"rescoring {len(df)} saved chunks from {FEATURES_OUT}")
+    else:
+        df = build_chunks(args.n, args.seed)
+        print(f"built {len(df)} chunks ({args.n} per condition, seed={args.seed})")
+        feats = extract(df)
+        os.makedirs(RESULTS_DIR, exist_ok=True)
+        feats.to_csv(FEATURES_OUT, index=False)
 
     out = df.copy()
     models = [(s, l) for s, l in MODELS
